@@ -73,6 +73,27 @@ data.update({
 'y':'0B 0A 4A 40 10 01 05 15 11 41 45 55 5A 4B',
 'z':'00 01 34 04 05 55 54 21 51 50'
 })
+data.update({
+'!':'00 01 11 10/02 07 17 12',
+'"':'05 07 17 15/25 27 37 35',
+'#':'10 12 02 03 13 14 04 05 15 17 27 25 45 47 57 55 65 64 54 53 63 62 52 50 40 42 22 20/23 43 44 24',
+'$':'20 21 01 02 42 43 13 04 05 16 26 27 37 36 56 55 15 14 44 53 52 41 31 30',
+'%':'00 57 67 10/04 07 27 24/60 40 43 63',
+'&':'10 01 03 14 05 06 17 37 46 45 34 23 32 54 64 42 60 40 31 20/11 21 12/15 35 36 16',
+"'":'05 07 17 15','(':'10 01 06 17 27 16 11 20',')':'00 11 16 07 17 26 21 10',
+'*':'13 14 04 05 15 17 27 25 35 34 24 23',
+'+':'22 23 03 04 24 26 36 34 54 53 33 32',
+',':'0A 01 11 10',';':'0A 01 11 10/04 05 15 14',
+'<':'02 03 35 45 13 12 40 30','=':'02 03 53 52/04 05 55 54','>':'00 32 33 05 15 43 42 10',
+'?':'12 13 34 36 06 07 37 46 44 23 22/10 11 21 20',
+'@':'10 01 06 17 67 76 72 22 25 55 53 63 66 16 11 61 60/33 43 44 34',
+'[':'00 07 27 26 16 11 21 20',chr(92):'07 17 50 40',']':'00 01 11 16 06 07 27 20',
+'^':'04 27 37 54 44 26 14','_':'0A 00 60 6A','`':'07 17 25 15',
+'{':'10 13 04 15 17 37 36 26 25 14 23 21 31 30',
+'|':'0A 08 18 1A','}':'00 01 11 13 24 15 16 06 07 27 25 34 23 20',
+'~':'03 04 15 34 45 55 43 24 13'
+})
+assert set(data)==set(map(chr,range(32,127)))
 glyphs,metrics,cmap={},{},{}
 for ch,raw in [('.notdef',data['0']),*data.items()]:
     name='.notdef' if ch=='.notdef' else 'uni%04X'%ord(ch)
@@ -93,16 +114,16 @@ fb.setupCharacterMap(cmap)
 fb.setupGlyf(glyphs)
 fb.setupHorizontalMetrics(metrics)
 fb.setupHorizontalHeader(ascent=820,descent=-220)
-fb.setupNameTable(dict(familyName='Mote Display',styleName='Regular',uniqueFontIdentifier='Mote Display 0.100',fullName='Mote Display Regular',psName='MoteDisplay-Regular',version='Version 0.100'))
+fb.setupNameTable(dict(familyName='Mote Display',styleName='Regular',uniqueFontIdentifier='Mote Display 0.200',fullName='Mote Display Regular',psName='MoteDisplay-Regular',version='Version 0.200'))
 fb.setupOS2(sTypoAscender=820,sTypoDescender=-220,usWinAscent=820,usWinDescent=220,sCapHeight=700,sxHeight=500)
 fb.setupPost()
 fb.setupMaxp()
 file='MoteDisplay-Regular.ttf'
 fb.save(file)
 assert set(TTFont(file).getBestCmap())==set(cmap)
-im=Image.new('RGB',(1100,580),'#0a2535')
+im=Image.new('RGB',(1100,670),'#0a2535')
 d=ImageDraw.Draw(im)
-for text,size,y,color in [('Mote Linux',171,33,'#a4dfff'),('MOTE DISPLAY   /   01',46,230,'#70d6bc'),('ABCDEFGHIJKLMNOPQRSTUVWXYZ',56,315,'#eefaff'),('abcdefghijklmnopqrstuvwxyz',56,388,'#eefaff'),('0123456789   . - : /',50,480,'#eefaff')]:
+for text,size,y,color in [('Mote Linux',171,33,'#a4dfff'),('MOTE DISPLAY   /   02',46,230,'#70d6bc'),('ABCDEFGHIJKLMNOPQRSTUVWXYZ',56,315,'#eefaff'),('abcdefghijklmnopqrstuvwxyz',56,388,'#eefaff'),('0123456789   . - : /',50,480,'#eefaff'),(' '.join(c for c in sorted(data) if not c.isalnum()),30,580,'#70d6bc')]:
     font=ImageFont.truetype(file,size)
     assert font.getlength(text)<1010
     d.text((46,y),text,font=font,fill=color)

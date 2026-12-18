@@ -22,8 +22,14 @@ const shapes=[
  [5,'ns-resize n-resize s-resize size_ver sb_v_double_arrow top_side bottom_side row-resize',90],
  [5,'nwse-resize nw-resize se-resize size_fdiag top_left_corner bottom_right_corner',45],
  [5,'nesw-resize ne-resize sw-resize size_bdiag top_right_corner bottom_left_corner',-45],
- [6,'crosshair cross tcross']
+ [6,'crosshair cross tcross'],
+ [7,'move fleur dnd-move'],[8,'grab openhand hand'],[9,'grabbing closedhand'],
+ [10,'zoom-in'],[11,'zoom-out'],[12,'not-allowed forbidden no-drop dnd-none'],
+ [13,'copy dnd-copy'],[14,'alias dnd-link'],[15,'help question_arrow'],
+ [16,'context-menu'],[2,'vertical-text vertical-text-cursor',90],
+ [18,'cell']
 ];
+writeFileSync(out+'/aliases.txt',shapes.map(row=>row[1]).join('\n'));
 for(const [id,names,angle=0] of shapes){
  const [name,...aliases]=names.split(' ');
  const lines=[];

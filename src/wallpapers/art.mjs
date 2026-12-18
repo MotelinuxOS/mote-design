@@ -30,3 +30,19 @@ for(const [name,[base,mid,light,ice,dark]] of Object.entries(themes)){
  svg+=use('rim','fill-opacity=".05" stroke="white" stroke-width=".035"')+'</g></svg>';
  writeFileSync('art/'+name+'.svg',svg);
 }
+
+// Paper series: off-centre folded layers leave an open field for desktop shortcuts.
+for(const [id,a,b,c,d] of [
+ ['mist','f6fffd','bce8de','7bc7bc','176359'],
+ ['linen','fff9ee','f7d9b9','e4a786','954939'],
+ ['frost','f8faff','d7e5ff','9bb8ed','364b87']
+]){
+ const defs=[a,b,c].map((color,i)=>`<linearGradient id="p${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#${color}"/><stop offset="1" stop-color="#${[b,c,d][i]}"/></linearGradient>`).join('');
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080"><defs>${defs}</defs><rect width="1920" height="1080" fill="url(#p0)"/>`;
+ for(let j=0;j<7;j++){
+  svg+=`<path transform="translate(${j*106} 0)" d="M-120 1100L660 470L820 470L1310 -20H2200V1100Z" fill="url(#p${j<3?0:1})" stroke="white" stroke-opacity=".6"/>`;
+ }
+ svg+='<path d="M0 760L680 1080H0Z" fill="url(#p1)"/><path d="M0 910L440 1080H0Z" fill="url(#p2)"/>';
+ for(const [y,color] of [[548,d],[540,'ffffff']])svg+=`<path fill-rule="evenodd" d="${logo}" transform="translate(1220 ${y}) scale(13) translate(-16 -16)" fill="#${color}"/>`;
+ writeFileSync('art/'+id+'.svg',svg+'</svg>');
+}

@@ -23,5 +23,36 @@ with tarfile.open('downloads/Mote-Crystal-Linux.tar.gz') as tar:
             sizes.add(n)
         assert sizes=={24,32,40,48,64,96}
         total+=count
-    assert total==192
+    assert total==264
     print(total,'frames OK')
+import plistlib, hashlib, io
+from PIL import Image
+from fontTools.ttLib import TTFont
+from xml.etree import ElementTree
+d=Path('downloads')
+for row in (d/'SHA256SUMS').read_text().splitlines():
+    digest,file=row.split()
+    assert hashlib.sha256((d/file).read_bytes()).hexdigest()==digest
+assert set(TTFont(d/'MoteDisplay-Regular.ttf').getBestCmap())==set(range(32,127))
+cape=plistlib.loads((d/'Mote-Crystal.cape').read_bytes())['Cursors']
+assert len(cape)==5
+for cur in cape.values():
+    for size,data in zip([32,64],cur['Representations'],strict=True):
+        with Image.open(io.BytesIO(data)) as im:
+            assert im.size==(size,size*cur['FrameCount'])
+            im.verify()
+with zipfile.ZipFile(d/'Mote-Icons.zip') as z:
+    assert len(z.namelist())==41
+    for name in z.namelist():
+        if name.endswith('.svg'): ElementTree.fromstring(z.read(name))
+with zipfile.ZipFile(d/'Mote-Design.zip') as z:
+    walls=[f for f in z.namelist() if f.endswith('.png')]
+    assert len(walls)==6
+    for f in walls:
+        with Image.open(io.BytesIO(z.read(f))) as im:
+            assert im.size==(3840,2160)
+            im.verify()
+    for f in d.iterdir():
+        if f.suffix in ('.ttf','.cape','.gz') or f.name=='Mote-Icons.zip':
+            assert z.read(f.name)==f.read_bytes()
+print('Fonts, icons, wallpapers, Mousecape and checksums OK')

@@ -1,3 +1,4 @@
+import {apps,symbols} from './extended.mjs';
 import {writeFileSync} from 'node:fs';
 const navy='#133958',blue='#468cbc',ice='#a4dfff',mint='#70d6bc',white='#effaff';
 const path=(d,c=navy)=>'<path fill="'+c+'" d="'+d+'"/>';
@@ -15,16 +16,20 @@ const small={
  volume:'M1 6H4L8 3V13L4 10H1ZM10 5L12 8L10 11M12 2L15 8L12 14',
  search:'M2 5L5 2H9L12 5V9L9 12H5L2 9ZM11 11L15 15'
 };
-let sheet='<rect width="960" height="460" fill="#f0f7fb"/><rect y="316" width="960" height="144" fill="#102b44"/>';
+Object.assign(icons,apps({path,line,frame,ice,blue,mint,white}));
+Object.assign(small,symbols);
+let sheet='<rect width="960" height="840" fill="#f0f7fb"/><rect y="534" width="960" height="306" fill="#102b44"/>';
 const label=(x,y,s,size,c=navy)=>'<text x="'+x+'" y="'+y+'" font-family="Helvetica Neue,sans-serif" font-size="'+size+'" fill="'+c+'">'+s+'</text>';
 const save=(name,n,body)=>writeFileSync(name+'.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" width="'+n+'" height="'+n+'">'+body+'</svg>');
 sheet+=label(46,56,'Mote Crystal   /   System icons',30)+label(747,52,'01     —     CORE',16);
 Object.entries(icons).forEach(([key,body],i)=>{
  save('mote-'+key.toLowerCase(),48,body);
- sheet+='<g transform="translate('+(72+i*224)+' 106) scale(2.5)">'+body+'</g>'+label(72+i*224,267,key,20);
+ const x=46+i%4*224,y=96+Math.floor(i/4)*107;
+ sheet+='<g transform="translate('+x+' '+y+') scale(1.5)">'+body+'</g>'+label(x+80,y+44,key,18);
 });
 Object.entries(small).forEach(([key,d],i)=>{
  save(key+'-symbolic',16,line(d,'currentColor',1.5));
- sheet+='<g transform="translate('+(72+i*224)+' 368) scale(2.5)">'+line(d,white,1.5)+'</g>'+label(130+i*224,394,key,17,ice);
+ const x=34+i%6*152,y=574+Math.floor(i/6)*68;
+ sheet+='<g transform="translate('+x+' '+y+') scale(1.6)">'+line(d,white,1.5)+'</g>'+label(x+34,y+18,key,14,ice);
 });
-writeFileSync('Crystal-Icons.svg','<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460">'+sheet+'</svg>');
+writeFileSync('Crystal-Icons.svg','<svg xmlns="http://www.w3.org/2000/svg" width="960" height="840">'+sheet+'</svg>');

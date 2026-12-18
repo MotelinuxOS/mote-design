@@ -1,4 +1,4 @@
-# Mote Design · 0.1.0
+# Mote Design · 0.2.0
 
 Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt files, no build tools required. [MIT](LICENSE) covers both source and artwork. Keep the copyright and license notice with redistributed copies.
 
@@ -6,11 +6,11 @@ Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt fi
 
 | 内容 | 直接使用 |
 |---|---|
-| [Linux 光标](downloads/Mote-Crystal-Linux.tar.gz) | 解压后将 Mote-Crystal 文件夹复制到 ~/.local/share/icons/，在桌面外观设置里选择 Mote Crystal。建议 24 px，缺失状态回退 Adwaita。 |
-| [macOS 光标](downloads/Mote-Crystal.cape) | 导入 [Mousecape](https://github.com/alexzielenski/Mousecape/releases) 并应用。实验版仅含箭头和等待，使用 Restore Defaults 恢复。不同系统版本可能只部分生效。 |
-| [Mote Display](downloads/MoteDisplay-Regular.ttf) | 双击安装，或在设计工具中载入。拉丁字母、数字与部分标点，适合标题，不含中文。 |
-| [Crystal Icons](downloads/Mote-Icons.zip) | 解压后直接导入 8 个 SVG，非完整桌面图标主题。 |
-| [4K 壁纸](assets/wallpapers) | 将任一 PNG 设为桌面背景。 |
+| [Linux 光标](downloads/Mote-Crystal-Linux.tar.gz) | 解压后将 Mote-Crystal 文件夹复制到 ~/.local/share/icons/，在桌面外观设置里选择 Mote Crystal。22 个基础状态、六档尺寸，建议 24 px，缺失状态回退 Adwaita。 |
+| [macOS 光标](downloads/Mote-Crystal.cape) | 导入 [Mousecape](https://github.com/alexzielenski/Mousecape/releases) 并应用。实验版包含箭头、等待、移动、文本与链接五种状态，使用 Restore Defaults 恢复。不同系统版本可能只部分生效。 |
+| [Mote Display](downloads/MoteDisplay-Regular.ttf) | 双击安装，或在设计工具中载入。95 个可打印 ASCII 字符，适合标题，不含中文。 |
+| [Crystal Icons](downloads/Mote-Icons.zip) | 解压后直接导入 40 个 SVG，非完整桌面图标主题。 |
+| [4K 壁纸](assets/wallpapers) | 深浅各三张。将任一 PNG 设为桌面背景。 |
 
 GitHub 文件页可点击 Download raw file 保存原件。完整包解压后直接使用对应文件，不必执行脚本。Linux 二进制已做结构检查，尚待真实桌面验证。切回原光标主题后可移除主题目录。
 

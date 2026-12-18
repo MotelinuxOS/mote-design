@@ -34,7 +34,7 @@ with TemporaryDirectory() as tmp:
     (theme/'LICENSE').write_bytes(Path('LICENSE').read_bytes())
     for cfg in (root/'frames').glob('*.cfg'):
         (cursors/cfg.stem).write_bytes(encode(cfg))
-    for group in ['default left_ptr arrow top_left_arrow','pointer hand2 hand1 pointing_hand','text xterm','wait watch','progress left_ptr_watch','crosshair cross tcross','ew-resize e-resize w-resize size_hor sb_h_double_arrow right_side left_side col-resize','ns-resize n-resize s-resize size_ver sb_v_double_arrow top_side bottom_side row-resize','nwse-resize nw-resize se-resize size_fdiag top_left_corner bottom_right_corner','nesw-resize ne-resize sw-resize size_bdiag top_right_corner bottom_left_corner']:
+    for group in (root/'aliases.txt').read_text().splitlines():
         key,*aliases=group.split()
         assert (cursors/key).exists()
         for name in aliases:
