@@ -1,0 +1,28 @@
+# Mote Design · 0.1.0
+
+Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt files, no build tools required. [MIT](LICENSE) covers both source and artwork. Keep the copyright and license notice with redistributed copies.
+
+**[下载全套 / Download all](https://github.com/MotelinuxOS/mote-design/raw/main/downloads/Mote-Design.zip)** · [校验值](downloads/SHA256SUMS)
+
+| 内容 | 直接使用 |
+|---|---|
+| [Linux 光标](downloads/Mote-Crystal-Linux.tar.gz) | 解压后将 Mote-Crystal 文件夹复制到 ~/.local/share/icons/，在桌面外观设置里选择 Mote Crystal。建议 24 px，缺失状态回退 Adwaita。 |
+| [macOS 光标](downloads/Mote-Crystal.cape) | 导入 [Mousecape](https://github.com/alexzielenski/Mousecape/releases) 并应用。实验版仅含箭头和等待，使用 Restore Defaults 恢复。不同系统版本可能只部分生效。 |
+| [Mote Display](downloads/MoteDisplay-Regular.ttf) | 双击安装，或在设计工具中载入。拉丁字母、数字与部分标点，适合标题，不含中文。 |
+| [Crystal Icons](downloads/Mote-Icons.zip) | 解压后直接导入 8 个 SVG，非完整桌面图标主题。 |
+| [4K 壁纸](assets/wallpapers) | 将任一 PNG 设为桌面背景。 |
+
+GitHub 文件页可点击 Download raw file 保存原件。完整包解压后直接使用对应文件，不必执行脚本。Linux 二进制已做结构检查，尚待真实桌面验证。切回原光标主题后可移除主题目录。
+
+![Cursor](src/cursor/Crystal.png)
+![Font](src/display/specimen.png)
+![Icons](src/icons/Crystal-Icons.png)
+
+## 贡献者
+
+仅重新打包需要 Node.js、librsvg、Python 3 和 Pillow：在根目录运行 python3 pack.py。修改设计后，先在对应目录重新生成素材：
+
+- src/display: python3 build.py（另需 fontTools），将 TTF 复制至 downloads。
+- src/cursor: node crystal.mjs，将 cape 复制至 downloads。Linux 打包时自动渲染；也可用 xcursorgen 和 node build.mjs 在空输出目录交叉检查。
+- src/icons: node icons.mjs，将单个图标 SVG 复制至 assets/icons。
+- src/wallpapers: mkdir -p art && node art.mjs，用 rsvg-convert 将 art 下每张 SVG 输出至 assets/wallpapers 下的同名 PNG。
