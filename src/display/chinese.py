@@ -1,9 +1,28 @@
-"""Original Mote Grid Han outlines. Each xy pair is a hex coordinate on a 16x16 grid."""
+"""Mote Display SC outlines: original Mote Grid Han glyphs plus GB2312 coverage from Noto Sans SC.
+
+Rebuild:
+  curl -L -o /tmp/NotoSansSC.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+  python3 src/display/chinese.py --noto /tmp/NotoSansSC.ttf
+  python3 src/display/web-subset.py --site ../mote-site
+"""
+import argparse
+import copy
+import os
 from pathlib import Path
 from math import hypot
+from zipfile import ZipFile, ZIP_DEFLATED
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from PIL import Image, ImageDraw, ImageFont
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--noto', default=os.environ.get('MOTE_NOTO_SANS_SC', ''),
+                    help='Noto Sans SC variable or static TTF (SIL OFL 1.1)')
+parser.add_argument('--weight', type=int, default=460, help='Noto Sans SC weight for extended glyphs')
+args = parser.parse_args()
+if not args.noto or not Path(args.noto).exists():
+    raise SystemExit('Pass --noto /path/to/NotoSansSC[wght].ttf (SIL OFL 1.1); see README')
 
 # Top-left origin. A space lifts the pen. Keep counters open at display sizes.
 forms={
@@ -105,37 +124,108 @@ def glyph(ch,strokes):
     g=pen.glyph()
     g.flags[0]|=64
     return g
-root=Path(__file__).resolve().parents[2]
-font=TTFont(root/'downloads/MoteDisplay-Regular.ttf')
-font.recalcTimestamp=False
-for ch,path in forms.items():
-    name='uni%04X'%ord(ch)
-    g=glyph(ch,path)
-    font['glyf'][name]=g
+root = Path(__file__).resolve().parents[2]
+font = TTFont(root / 'downloads/MoteDisplay-Regular.ttf')
+font.recalcTimestamp = False
+for ch, path in forms.items():
+    name = 'uni%04X' % ord(ch)
+    g = glyph(ch, path)
+    font['glyf'][name] = g
     g.recalcBounds(font['glyf'])
-    font['hmtx'][name]=(1000,g.xMin)
+    font['hmtx'][name] = (1000, g.xMin)
     for table in font['cmap'].tables:
-        if table.isUnicode():table.cmap[ord(ch)]=name
+        if table.isUnicode():
+            table.cmap[ord(ch)] = name
 for rec in font['name'].names:
-    value=rec.toUnicode().replace('Mote Display','Mote Display SC').replace('MoteDisplay-','MoteDisplaySC-').replace('0.200','0.300')
-    rec.string=value.encode(rec.getEncoding())
-font['name'].setName('Latin: MIT. Original Han glyphs: Mote License 1.0. See bundled notices.',13,3,1,1033)
-font['head'].fontRevision=0.3
+    value = rec.toUnicode().replace('Mote Display', 'Mote Display SC').replace('MoteDisplay-', 'MoteDisplaySC-').replace('0.200', '0.400')
+    rec.string = value.encode(rec.getEncoding())
+font['name'].setName('Copyright 2026 Mote contributors. Extended Han glyphs derived from Noto Sans SC (Copyright 2014-2021 Adobe), SIL OFL 1.1.', 0, 3, 1, 1033)
+font['name'].setName('SIL Open Font License 1.1; original Mote glyphs and Latin retain their notices. See MoteDisplaySC-NOTICE.txt.', 13, 3, 1, 1033)
+font['head'].fontRevision = 0.4
+
+# Extended simplified Chinese coverage: all of GB2312 (6763 Hanzi + symbols) plus
+# common punctuation/arrows used by Mote sites. Glyphs come from Noto Sans SC at a
+# weight matched to the original Mote grid strokes and are rescaled into the same
+# 16 x 16 glyph box (x 80..920, y -70..770).
+extra = set('·×—↓↗−–…　“”‘’「」『』《》〈〉【】（）→←↑')
+gb2312 = set()
+for hi in range(0xA1, 0xF8):
+    for lo in range(0xA1, 0xFF):
+        try:
+            ch = bytes([hi, lo]).decode('gb2312')
+        except UnicodeDecodeError:
+            continue
+        gb2312.add(ch)
+target = sorted(ord(c) for c in (gb2312 | extra))
+noto = TTFont(args.noto)
+if 'fvar' in noto:
+    noto = instantiateVariableFont(noto, {'wght': args.weight}, inplace=False)
+ncmap = noto.getBestCmap()
+existing = set(font.getBestCmap())
+scale = 840 / 920
+def transform(x, y):
+    return round(500 + (x - 500) * scale), round(350 + (y - 380) * scale)
+added = 0
+missing = []
+for cp in target:
+    if cp in existing:
+        continue
+    glyph_name = ncmap.get(cp)
+    if not glyph_name:
+        missing.append(chr(cp))
+        continue
+    source = copy.deepcopy(noto['glyf'][glyph_name])
+    if source.isComposite():
+        missing.append('composite:' + chr(cp))
+        continue
+    if source.numberOfContours > 0:
+        coords = source.coordinates
+        for i, (x, y) in enumerate(coords):
+            coords[i] = transform(x, y)
+    name = 'mote%04X' % cp
+    font['glyf'][name] = source
+    font['hmtx'][name] = noto['hmtx'][glyph_name][:]
+    for table in font['cmap'].tables:
+        if table.isUnicode():
+            table.cmap[cp] = name
+    added += 1
+if missing:
+    raise SystemExit('Noto source is missing: ' + ''.join(missing))
+font.setGlyphOrder(font['glyf'].glyphOrder)
+font['maxp'].numGlyphs = len(font['glyf'].glyphOrder)
 font['OS/2'].recalcUnicodeRanges(font)
-out=Path(__file__).parent/'MoteDisplaySC-Regular.ttf'
-# Make naming and coverage available to font selectors, including Windows.
-font['OS/2'].usLastCharIndex=max(font.getBestCmap())
-font['OS/2'].ulCodePageRange1 |= 1<<18
+font['OS/2'].usLastCharIndex = max(font.getBestCmap())
+font['OS/2'].ulCodePageRange1 |= 1 << 18
+out = Path(__file__).parent / 'MoteDisplaySC-Regular.ttf'
 font.save(out)
-assert len(TTFont(out).getBestCmap())==95+len(forms)
-print(len(forms),'new characters')
-im=Image.new('RGB',(1000,610),'#09090c')
-d=ImageDraw.Draw(im)
-for row,(text,size,color,y) in enumerate([('轻量桌面',94,'#9a90ff',12),('自由组合   Mote Linux',72,'#f6f5ef',118),('桌面工具  开发进度  常见问题  设计资源',47,'#fff',235),('系统壁纸  字体下载  中文字体  主页',47,'#fff',307),('一二三人大小上下口日月山水田木白云天火',41,'#b8b6ce',386),('你好世界 我爱中文 开源系统 自由桌面',42,'#b8b6ce',452),('MOTE DISPLAY SC   /   0.3   /   GRID',25,'#9a90ff',543)]):
-    d.text((38,y),text,font=ImageFont.truetype(str(out),size),fill=color)
+cmap = TTFont(out).getBestCmap()
+han = sum(1 for cp in cmap if 0x4E00 <= cp <= 0x9FFF)
+print(f'{added} extended glyphs added; {len(cmap)} codepoints ({han} Hanzi) in {out.name}')
+
+im = Image.new('RGB', (1100, 760), '#09090c')
+d = ImageDraw.Draw(im)
+specimen = [
+    ('轻量桌面', 94, '#9a90ff', 12),
+    ('自由组合   Mote Linux', 72, '#f6f5ef', 118),
+    ('品牌、Fastfetch 与终端字符画', 47, '#fff', 235),
+    ('桌面组件：启动器、设置中心、顶栏与控制中心', 42, '#fff', 307),
+    ('图形安装向导与离线部署链路', 42, '#fff', 376),
+    ('六边形 M 标识、品牌包、终端字符画与 Fastfetch 配置', 30, '#b8b6ce', 448),
+    ('已有预览和打包脚本；离线镜像与执行器已有本地测试。', 30, '#b8b6ce', 498),
+    ('一二三人大小上下口日月山水田木白云天火 你好世界 我爱中文', 36, '#b8b6ce', 570),
+    ('MOTE DISPLAY SC   /   0.4   /   GB2312 + ASCII', 25, '#9a90ff', 655),
+]
+for text, size, color, y in specimen:
+    d.text((38, y), text, font=ImageFont.truetype(str(out), size), fill=color)
 im.save(out.with_name('specimen-sc.png'))
 
-from zipfile import ZipFile, ZIP_DEFLATED
-with ZipFile(out.with_name('MoteDisplaySC-Preview.zip'),'w',ZIP_DEFLATED) as bundle:
-    for source in [out,root/'LICENSE',root/'licenses/MIT-legacy.txt',out.with_name('specimen-sc.png')]:
-        bundle.write(source,source.name)
+with ZipFile(out.with_name('MoteDisplaySC-0.4.zip'), 'w', ZIP_DEFLATED) as bundle:
+    for source in [
+        out,
+        out.with_name('specimen-sc.png'),
+        out.with_name('MoteDisplaySC-NOTICE.txt'),
+        root / 'LICENSE',
+        root / 'licenses/MIT-legacy.txt',
+        root / 'licenses/OFL-1.1.txt',
+    ]:
+        bundle.write(source, source.name)

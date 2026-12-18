@@ -1,0 +1,11 @@
+Mote Display SC 0.4 — notices
+
+Latin glyphs: derived from Mote Display 0.2.0, MIT License (licenses/MIT-legacy.txt).
+Original 72 Mote Grid Han glyphs and punctuation: Mote contributors (see LICENSE).
+Extended Han, punctuation and symbol glyphs: derived from Noto Sans SC (wght 460),
+Copyright 2014-2021 Adobe (http://www.adobe.com/), licensed under the SIL Open
+Font License, Version 1.1 (licenses/OFL-1.1.txt). The derived font has been renamed
+to Mote Display SC and rescaled to the Mote 16 × 16 grid metrics.
+
+The bundled font software is distributed under the SIL Open Font License 1.1.
+Original Mote contributions remain available under their original notices.
