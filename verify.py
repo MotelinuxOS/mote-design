@@ -1,9 +1,11 @@
 import tarfile,struct,zipfile
 from pathlib import Path
-for file in Path('downloads').glob('*.zip'):
+import sys
+d=Path(sys.argv[1] if len(sys.argv)>1 else 'downloads')
+for file in d.glob('*.zip'):
     with zipfile.ZipFile(file) as z:
         assert z.testzip() is None and 'LICENSE' in z.namelist()
-with tarfile.open('downloads/Mote-Crystal-Linux.tar.gz') as tar:
+with tarfile.open(d/'Mote-Crystal-Linux.tar.gz') as tar:
     total=0
     for m in tar:
         if '/cursors/' not in m.name: continue
@@ -29,7 +31,6 @@ import plistlib, hashlib, io
 from PIL import Image
 from fontTools.ttLib import TTFont
 from xml.etree import ElementTree
-d=Path('downloads')
 for row in (d/'SHA256SUMS').read_text().splitlines():
     digest,file=row.split()
     assert hashlib.sha256((d/file).read_bytes()).hexdigest()==digest
@@ -42,7 +43,7 @@ for cur in cape.values():
             assert im.size==(size,size*cur['FrameCount'])
             im.verify()
 with zipfile.ZipFile(d/'Mote-Icons.zip') as z:
-    assert len(z.namelist())==41
+    assert len([n for n in z.namelist() if n.endswith('.svg')])==40
     for name in z.namelist():
         if name.endswith('.svg'): ElementTree.fromstring(z.read(name))
 with zipfile.ZipFile(d/'Mote-Design.zip') as z:

@@ -1,6 +1,6 @@
 # Mote Design · 0.2.0
 
-Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt files, no build tools required. [MIT](LICENSE) covers both source and artwork. Keep the copyright and license notice with redistributed copies.
+Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt files, no build tools required. Versions 0.1.0 and 0.2.0 remain under [MIT](licenses/MIT-legacy.txt). Later original additions are subject to the [Mote source-available license](LICENSE) unless otherwise noted. Internal business use is allowed. Commercial sales, paid redistribution and commercial preinstallation require separate written permission for those additions.
 
 **[下载全套 / Download all](https://github.com/MotelinuxOS/mote-design/raw/main/downloads/Mote-Design.zip)** · [校验值](downloads/SHA256SUMS)
 
@@ -20,9 +20,15 @@ GitHub 文件页可点击 Download raw file 保存原件。完整包解压后直
 
 ## 贡献者
 
-仅重新打包需要 Node.js、librsvg、Python 3 和 Pillow：在根目录运行 python3 pack.py。修改设计后，先在对应目录重新生成素材：
+仅重新打包需要 Node.js、librsvg、Python 3 和 Pillow：在根目录运行 python3 pack.py，输出至 build/next，不覆盖历史包。使用安装了 fontTools 的环境运行 python3 verify.py build/next。修改设计后，先在对应目录重新生成素材：
 
 - src/display: python3 build.py（另需 fontTools），将 TTF 复制至 downloads。
 - src/cursor: node crystal.mjs，将 cape 复制至 downloads。Linux 打包时自动渲染；也可用 xcursorgen 和 node build.mjs 在空输出目录交叉检查。
 - src/icons: node icons.mjs，将单个图标 SVG 复制至 assets/icons。
 - src/wallpapers: mkdir -p art && node art.mjs，用 rsvg-convert 将 art 下每张 SVG 输出至 assets/wallpapers 下的同名 PNG。
+
+## Mote Display SC · 中文标题预览
+
+[字体包与许可](src/display/MoteDisplaySC-Preview.zip) · [字样](src/display/specimen-sc.png)
+
+这是与 0.2.0 合集分开的标题字体预览。使用 16 × 16 网格原创绘制 72 个汉字和 4 个中文标点，拉丁部分沿用 0.2.0 的 95 个可打印 ASCII 字符。未覆盖的正文需系统中文字体回退。中文字形适用 Mote 自研内容许可，原拉丁部分保留 MIT。使用 fontTools 和 Pillow 运行 python3 src/display/chinese.py 即可重建。

@@ -4,7 +4,10 @@ from PIL import Image
 import hashlib, struct, subprocess, tarfile, zipfile
 from tempfile import TemporaryDirectory
 
-out = Path('downloads')
+out = Path('build/next')
+out.mkdir(parents=True,exist_ok=True)
+for name in ('Mote-Crystal.cape','MoteDisplay-Regular.ttf'):
+    (out/name).write_bytes((Path('downloads')/name).read_bytes())
 def words(*values):
     return struct.pack('<'+'I'*len(values),*values)
 
@@ -32,6 +35,7 @@ with TemporaryDirectory() as tmp:
     cursors.mkdir(parents=True)
     (theme/'index.theme').write_text('[Icon Theme]\nName=Mote Crystal\nInherits=Adwaita\n')
     (theme/'LICENSE').write_bytes(Path('LICENSE').read_bytes())
+    (theme/'MIT-legacy.txt').write_bytes(Path('licenses/MIT-legacy.txt').read_bytes())
     for cfg in (root/'frames').glob('*.cfg'):
         (cursors/cfg.stem).write_bytes(encode(cfg))
     for group in (root/'aliases.txt').read_text().splitlines():
@@ -48,7 +52,7 @@ with TemporaryDirectory() as tmp:
 
 def bundle(name,paths):
     with zipfile.ZipFile(out/name,'w',zipfile.ZIP_DEFLATED) as z:
-        for path in [Path('LICENSE'),*paths]:
+        for path in [Path('LICENSE'),Path('licenses/MIT-legacy.txt'),*paths]:
             z.write(path,path.name)
 bundle('Mote-Icons.zip',sorted(Path('assets/icons').glob('*.svg')))
 bundle('Mote-Design.zip',[Path('README.md'),*sorted(Path('assets/wallpapers').glob('*.png')),out/'Mote-Icons.zip',out/'Mote-Crystal-Linux.tar.gz',out/'Mote-Crystal.cape',out/'MoteDisplay-Regular.ttf'])
