@@ -38,7 +38,8 @@ assert set(TTFont(d/'MoteDisplay-Regular.ttf').getBestCmap())==set(range(32,127)
 cape=plistlib.loads((d/'Mote-Crystal.cape').read_bytes())['Cursors']
 assert len(cape)==5
 for cur in cape.values():
-    for size,data in zip([32,64],cur['Representations'],strict=True):
+    assert len(cur['Representations'])==2
+    for size,data in zip([32,64],cur['Representations']):
         with Image.open(io.BytesIO(data)) as im:
             assert im.size==(size,size*cur['FrameCount'])
             im.verify()
