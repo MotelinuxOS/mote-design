@@ -48,6 +48,8 @@ coverage = {
 for source, name in [
     (font_path.parent / 'MoteDisplaySC-0.4.zip', 'MoteDisplaySC-0.4.zip'),
     (font_path.parent / 'MoteDisplaySC-NOTICE.txt', 'MoteDisplaySC-NOTICE.txt'),
+    (font_path.parents[2] / 'licenses/MoteDisplaySC-LICENSE-legacy.txt', 'MoteDisplaySC-LICENSE-legacy.txt'),
+    (font_path.parents[2] / 'licenses/MIT-legacy.txt', 'MIT-legacy.txt'),
     (font_path.parents[2] / 'licenses/OFL-1.1.txt', 'OFL-1.1.txt'),
 ]:
     shutil.copyfile(source, fonts / name)

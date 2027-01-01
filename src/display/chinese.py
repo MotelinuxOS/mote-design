@@ -224,7 +224,7 @@ with ZipFile(out.with_name('MoteDisplaySC-0.4.zip'), 'w', ZIP_DEFLATED) as bundl
         out,
         out.with_name('specimen-sc.png'),
         out.with_name('MoteDisplaySC-NOTICE.txt'),
-        root / 'LICENSE',
+        root / 'licenses/MoteDisplaySC-LICENSE-legacy.txt',
         root / 'licenses/MIT-legacy.txt',
         root / 'licenses/OFL-1.1.txt',
     ]:

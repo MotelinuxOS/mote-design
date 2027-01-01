@@ -1,6 +1,6 @@
 # Mote Design · 0.2.0
 
-Original Crystal cursors, Mote Display, SVG icons and 4K wallpapers. Prebuilt files, no build tools required. Versions 0.1.0 and 0.2.0 remain under [MIT](licenses/MIT-legacy.txt). Later original additions are subject to the [Mote source-available license](LICENSE) unless otherwise noted. Internal business use is allowed. Commercial sales, paid redistribution and commercial preinstallation require separate written permission for those additions.
+Original non-font design assets and code are available under [MIT](LICENSE). Font software and glyph sources are covered separately: see [font licensing](licenses/FONTS.md). Existing releases keep their original terms.
 
 **[下载全套 / Download all](https://github.com/MotelinuxOS/mote-design/raw/main/downloads/Mote-Design.zip)** · [校验值](downloads/SHA256SUMS)
 
